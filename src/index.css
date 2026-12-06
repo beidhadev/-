@@ -1,0 +1,342 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", monospace;
+    --sheet-title: #0e7490;
+    --sheet-title-text: #ffffff;
+    --sheet-head: #cdeff5;
+    --sheet-sub: #e7f7fa;
+    --sheet-zebra: #f3fbfc;
+    --sheet-sum: #ffe8a3;
+    --sheet-line: #2c5a66;
+    --sh: 297mm;
+    --pv: 6.5mm;
+    --topH: 18mm;
+    --h1: 14mm;
+    --h2: 22mm;
+    --h3: 36mm;
+    --h4: 4.5mm;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A4 Sheet Layout & Print Geometry */
+.a4-sheet {
+  background: #ffffff;
+  width: 210mm;
+  height: var(--sh);
+  padding: var(--pv) 7.5mm;
+  box-sizing: border-box;
+  color: #111111;
+}
+
+.a4-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  height: var(--topH);
+  box-sizing: border-box;
+  padding-bottom: 2mm;
+}
+
+.a4-top-col {
+  line-height: 1.45;
+}
+
+.a4-title-box {
+  border: 1.5px solid var(--sheet-line);
+  border-radius: 10px;
+  background: var(--sheet-title);
+  color: var(--sheet-title-text);
+  padding: 4px 24px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+}
+
+.a4-table {
+  border-collapse: collapse;
+  border: 2px solid var(--sheet-line);
+  width: 100%;
+  table-layout: fixed;
+  font-size: 8px;
+  --rw: calc(
+    (var(--sh) - 2 * var(--pv) - var(--topH) - var(--h1) - var(--h2) - var(--h3) - var(--h4) - 3mm) /
+      var(--rows, 35)
+  );
+}
+
+.a4-table th,
+.a4-table td {
+  border: 1px solid var(--sheet-line);
+  text-align: center;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.a4-table thead th {
+  background: var(--sheet-head);
+  font-weight: 700;
+}
+
+.a4-table thead tr:first-child th {
+  background: var(--sheet-title);
+  color: var(--sheet-title-text);
+}
+
+.a4-table thead tr:nth-child(2) th.g,
+.a4-table thead tr:nth-child(2) th.s {
+  background: var(--sheet-head);
+}
+
+.a4-table thead tr:nth-child(2) th:nth-of-type(3) {
+  background: color-mix(in srgb, var(--sheet-title) 26%, #ffffff);
+}
+
+.a4-table thead tr:nth-child(2) th:nth-of-type(4) {
+  background: color-mix(in srgb, var(--sheet-title) 14%, #ffffff);
+}
+
+.a4-table thead tr:nth-child(2) th:nth-of-type(5) {
+  background: color-mix(in srgb, var(--sheet-title) 26%, #ffffff);
+}
+
+.a4-table thead tr:nth-child(3) th.s {
+  background: var(--sheet-sub);
+}
+
+.a4-table thead tr:nth-child(3) th:nth-child(n + 5):nth-child(-n + 8),
+.a4-table thead tr:nth-child(3) th:nth-child(n + 13) {
+  background: color-mix(in srgb, var(--sheet-title) 11%, #ffffff);
+}
+
+.a4-table thead tr:nth-child(3) th:nth-child(n + 9):nth-child(-n + 12) {
+  background: color-mix(in srgb, var(--sheet-title) 5%, #ffffff);
+}
+
+.a4-table thead .g {
+  font-size: 10.5px;
+  padding: 2px;
+  line-height: 1.28;
+}
+
+.a4-table thead tr:nth-child(1) {
+  height: var(--h1);
+}
+.a4-table thead tr:nth-child(2) {
+  height: var(--h2);
+}
+.a4-table thead tr:nth-child(3) {
+  height: var(--h3);
+}
+
+.a4-v {
+  padding: 0;
+}
+
+.a4-v-inner {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  margin: auto;
+  font-size: 8.8px;
+  line-height: 1.12;
+  max-height: calc(var(--h3) - 2mm);
+}
+
+.a4-pt {
+  height: var(--h4);
+}
+
+.a4-pt td {
+  background: var(--sheet-head);
+  font-size: 9px;
+  height: var(--h4);
+  font-weight: 700;
+}
+
+.a4-table tbody tr {
+  height: var(--rw);
+}
+
+.a4-table tbody td {
+  height: var(--rw);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.a4-table tbody tr:nth-child(odd) td:not(.sm) {
+  background: #ffffff;
+}
+
+.a4-table tbody tr:nth-child(even) td:not(.sm) {
+  background: var(--sheet-zebra);
+}
+
+.a4-table tbody td.sm {
+  background: var(--sheet-sum) !important;
+  font-weight: 700;
+}
+
+.a4-cell-input {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  color: #111111;
+  padding: 0 1px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.a4-cell-input:focus {
+  background: #fffbeb;
+  box-shadow: inset 0 0 0 1.5px var(--sheet-title);
+}
+
+.a4-cell-input.nm {
+  text-align: right;
+  padding-right: 3px;
+  font-weight: 600;
+}
+
+.a4-inline-edit {
+  outline: none;
+  border-radius: 3px;
+  transition: background-color 0.12s ease;
+}
+
+.a4-inline-edit:hover {
+  background: rgba(14, 116, 144, 0.08);
+}
+
+.a4-inline-edit:focus {
+  background: #fffbeb;
+  box-shadow: 0 0 0 1.5px var(--sheet-title);
+}
+
+.a4-title-box .a4-inline-edit:hover,
+.a4-title-box .a4-inline-edit:focus {
+  background: rgba(255, 255, 255, 0.92);
+  color: #111111;
+}
+
+/* Print Engine */
+@page {
+  size: A4 portrait;
+  margin: 5mm;
+}
+
+@media print {
+  :root {
+    --sh: 285mm;
+    --pv: 2mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+  }
+
+  .a4-sheet {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: var(--pv) 2mm !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    zoom: 1 !important;
+  }
+
+  .a4-title-box {
+    box-shadow: none !important;
+  }
+
+  .a4-sheet-break {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .a4-cell-input:focus {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  body.eco-print .a4-title-box {
+    background: color-mix(in srgb, var(--sheet-title) 10%, #ffffff) !important;
+    color: #111111 !important;
+    border: 1.2px solid var(--sheet-line) !important;
+  }
+
+  body.eco-print .a4-table thead tr th {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  body.eco-print .a4-table thead tr:first-child th {
+    background: color-mix(in srgb, var(--sheet-title) 12%, #ffffff) !important;
+  }
+
+  body.eco-print .a4-table thead tr:nth-child(2) th:nth-of-type(3),
+  body.eco-print .a4-table thead tr:nth-child(2) th:nth-of-type(5) {
+    background: color-mix(in srgb, var(--sheet-title) 9%, #ffffff) !important;
+  }
+
+  body.eco-print .a4-table thead tr:nth-child(2) th:nth-of-type(4) {
+    background: color-mix(in srgb, var(--sheet-title) 4%, #ffffff) !important;
+  }
+
+  body.eco-print .a4-table .a4-pt td {
+    background: #ffffff !important;
+  }
+
+  body.eco-print .a4-table tbody tr td,
+  body.eco-print .a4-table tbody tr:nth-child(odd) td:not(.sm) {
+    background: #ffffff !important;
+  }
+
+  body.eco-print .a4-table tbody td.sm {
+    background: #fffaf0 !important;
+  }
+
+  body.eco-print .a4-table {
+    border-width: 1.2px !important;
+  }
+
+  body.eco-print .a4-table th,
+  body.eco-print .a4-table td {
+    border-color: #555555 !important;
+  }
+}
