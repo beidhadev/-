@@ -225,6 +225,10 @@ export default function App() {
       } else {
         const nextI = [...row.indicators];
         nextI[colIndex] = value;
+        if (colIndex % 3 === 0) {
+          nextI[colIndex + 1] = '';
+          nextI[colIndex + 2] = '';
+        }
         return { ...row, indicators: nextI };
       }
     });

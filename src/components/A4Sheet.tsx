@@ -22,6 +22,14 @@ export const A4Sheet: React.FC<A4SheetProps> = ({
   const visibleRows = rows.slice(0, rowCount);
 
   const behaviorMaxSum = metadata.behaviorMaxPoints.reduce((a, b) => a + b, 0);
+  const getGroupMaxPoints = (groupIndex: number) => {
+    const base = groupIndex * 3;
+    return (
+      (metadata.indicatorMaxPoints[base] ?? 0.5) +
+      (metadata.indicatorMaxPoints[base + 1] ?? 0) +
+      (metadata.indicatorMaxPoints[base + 2] ?? 0)
+    );
+  };
   const indicatorMaxSum = metadata.indicatorMaxPoints.reduce((a, b) => a + b, 0);
 
   const updateMeta = <K extends keyof SheetMetadata>(key: K, value: SheetMetadata[K]) => {
@@ -60,10 +68,13 @@ export const A4Sheet: React.FC<A4SheetProps> = ({
     updateMeta('indicatorHeaders', next);
   };
 
-  const updateIndicatorMax = (idx: number, val: string) => {
+  const updateGroupMax = (groupIndex: number, val: string) => {
     const parsed = Math.max(0, parseScore(val));
     const next = [...metadata.indicatorMaxPoints];
-    next[idx] = parsed;
+    const base = groupIndex * 3;
+    next[base] = parsed;
+    next[base + 1] = 0;
+    next[base + 2] = 0;
     updateMeta('indicatorMaxPoints', next);
   };
 
@@ -92,10 +103,10 @@ export const A4Sheet: React.FC<A4SheetProps> = ({
     onChange({ ...sheet, rows: nextRows });
   };
 
-  const updateIndicatorScore = (rowIndex: number, colIndex: number, rawVal: string) => {
+  const updateGroupScore = (rowIndex: number, groupIndex: number, rawVal: string) => {
     if (!onChange) return;
     const sanitized = rawVal.replace(/[^\d.,]/g, '');
-    const maxVal = metadata.indicatorMaxPoints[colIndex] ?? 0.5;
+    const maxVal = getGroupMaxPoints(groupIndex);
     let finalVal = sanitized;
     if (sanitized !== '' && !sanitized.endsWith('.') && !sanitized.endsWith(',')) {
       const numeric = parseScore(sanitized);
@@ -103,9 +114,12 @@ export const A4Sheet: React.FC<A4SheetProps> = ({
         finalVal = formatScore(maxVal);
       }
     }
+    const base = groupIndex * 3;
     const nextRows = [...rows];
     const nextIndicators = [...nextRows[rowIndex].indicators];
-    nextIndicators[colIndex] = finalVal;
+    nextIndicators[base] = finalVal;
+    nextIndicators[base + 1] = '';
+    nextIndicators[base + 2] = '';
     nextRows[rowIndex] = { ...nextRows[rowIndex], indicators: nextIndicators };
     onChange({ ...sheet, rows: nextRows });
   };
@@ -116,7 +130,7 @@ export const A4Sheet: React.FC<A4SheetProps> = ({
     rowIdx: number,
     colIdx: number
   ) => {
-    const totalCols = 17; // name(0) + 4 behaviors(1..4) + 12 indicators(5..16)
+    const totalCols = 9; // name(0) + 4 behaviors(1..4) + 4 merged indicator groups(5..8)
     let targetRow = rowIdx;
     let targetCol = colIdx;
 
@@ -364,7 +378,40 @@ export const A4Sheet: React.FC<A4SheetProps> = ({
           </tr>
 
           <tr>
-            <th colSpan={4} className="s" />
+            {metadata.behaviorHeaders.map((label, idx) => (
+              <th key={idx} rowSpan={2} className="a4-v s a4-v-beh relative group">
+                <div className="a4-v-inner">
+                  {interactive ? (
+                    <span
+                      className="a4-inline-edit"
+                      contentEditable
+                      suppressContentEditableWarning
+                      onBlur={(e) => updateBehaviorHeader(idx, e.currentTarget.textContent || '')}
+                    >
+                      {label}
+                    </span>
+                  ) : (
+                    label
+                  )}
+                </div>
+                {interactive && onQuickFillColumn && (
+                  <button
+                    type="button"
+                    title="تعبئة العمود بالعلامة الكاملة للأسماء المدخلة"
+                    onClick={() =>
+                      onQuickFillColumn(
+                        'behavior',
+                        idx,
+                        formatScore(metadata.behaviorMaxPoints[idx] ?? 1)
+                      )
+                    }
+                    className="no-print absolute bottom-0.5 inset-x-0.5 opacity-0 group-hover:opacity-100 focus:opacity-100 bg-slate-900/80 text-white text-[7px] py-0.5 rounded transition-opacity cursor-pointer"
+                  >
+                    تعبئة
+                  </button>
+                )}
+              </th>
+            ))}
             <th rowSpan={2} className="a4-v">
               <div className="a4-v-inner">
                 {interactive ? (
@@ -420,75 +467,48 @@ export const A4Sheet: React.FC<A4SheetProps> = ({
           </tr>
 
           <tr>
-            {metadata.behaviorHeaders.map((label, idx) => (
-              <th key={idx} className="a4-v s relative group">
-                <div className="a4-v-inner">
-                  {interactive ? (
-                    <span
-                      className="a4-inline-edit"
-                      contentEditable
-                      suppressContentEditableWarning
-                      onBlur={(e) => updateBehaviorHeader(idx, e.currentTarget.textContent || '')}
+            {[0, 1, 2, 3].map((gIdx) => {
+              const base = gIdx * 3;
+              return (
+                <th key={gIdx} colSpan={3} className="a4-v s a4-merged-indicators relative group">
+                  <div className="a4-v-inner">
+                    {[0, 1, 2].map((offset) => {
+                      const idx = base + offset;
+                      return (
+                        <div key={idx}>
+                          {interactive ? (
+                            <span
+                              className="a4-inline-edit"
+                              contentEditable
+                              suppressContentEditableWarning
+                              onBlur={(e) =>
+                                updateIndicatorHeader(idx, e.currentTarget.textContent || '')
+                              }
+                            >
+                              {metadata.indicatorHeaders[idx]}
+                            </span>
+                          ) : (
+                            metadata.indicatorHeaders[idx]
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {interactive && onQuickFillColumn && (
+                    <button
+                      type="button"
+                      title="تعبئة المجموعة بالعلامة الكاملة للأسماء المدخلة"
+                      onClick={() =>
+                        onQuickFillColumn('indicator', base, formatScore(getGroupMaxPoints(gIdx)))
+                      }
+                      className="no-print absolute bottom-0.5 inset-x-1 opacity-0 group-hover:opacity-100 focus:opacity-100 bg-slate-900/80 text-white text-[7px] py-0.5 rounded transition-opacity cursor-pointer"
                     >
-                      {label}
-                    </span>
-                  ) : (
-                    label
+                      تعبئة
+                    </button>
                   )}
-                </div>
-                {interactive && onQuickFillColumn && (
-                  <button
-                    type="button"
-                    title="تعبئة العمود بالعلامة الكاملة للأسماء المدخلة"
-                    onClick={() =>
-                      onQuickFillColumn(
-                        'behavior',
-                        idx,
-                        formatScore(metadata.behaviorMaxPoints[idx] ?? 1)
-                      )
-                    }
-                    className="no-print absolute bottom-0.5 inset-x-0.5 opacity-0 group-hover:opacity-100 focus:opacity-100 bg-slate-900/80 text-white text-[7px] py-0.5 rounded transition-opacity cursor-pointer"
-                  >
-                    تعبئة
-                  </button>
-                )}
-              </th>
-            ))}
-
-            {metadata.indicatorHeaders.map((label, idx) => (
-              <th key={idx} className="a4-v s relative group">
-                <div className="a4-v-inner">
-                  {interactive ? (
-                    <span
-                      className="a4-inline-edit"
-                      contentEditable
-                      suppressContentEditableWarning
-                      onBlur={(e) => updateIndicatorHeader(idx, e.currentTarget.textContent || '')}
-                    >
-                      {label}
-                    </span>
-                  ) : (
-                    label
-                  )}
-                </div>
-                {interactive && onQuickFillColumn && (
-                  <button
-                    type="button"
-                    title="تعبئة العمود بالعلامة الكاملة للأسماء المدخلة"
-                    onClick={() =>
-                      onQuickFillColumn(
-                        'indicator',
-                        idx,
-                        formatScore(metadata.indicatorMaxPoints[idx] ?? 0.5)
-                      )
-                    }
-                    className="no-print absolute bottom-0.5 inset-x-0.5 opacity-0 group-hover:opacity-100 focus:opacity-100 bg-slate-900/80 text-white text-[7px] py-0.5 rounded transition-opacity cursor-pointer"
-                  >
-                    تعبئة
-                  </button>
-                )}
-              </th>
-            ))}
+                </th>
+              );
+            })}
           </tr>
 
           <tr className="a4-pt tabular-nums">
@@ -511,22 +531,25 @@ export const A4Sheet: React.FC<A4SheetProps> = ({
               </td>
             ))}
             <td>{formatScore(behaviorMaxSum)}</td>
-            {metadata.indicatorMaxPoints.map((pt, idx) => (
-              <td key={idx}>
-                {interactive ? (
-                  <span
-                    className="a4-inline-edit block"
-                    contentEditable
-                    suppressContentEditableWarning
-                    onBlur={(e) => updateIndicatorMax(idx, e.currentTarget.textContent || '0.5')}
-                  >
-                    {formatScore(pt)}
-                  </span>
-                ) : (
-                  formatScore(pt)
-                )}
-              </td>
-            ))}
+            {[0, 1, 2, 3].map((gIdx) => {
+              const maxPts = getGroupMaxPoints(gIdx);
+              return (
+                <td key={gIdx} colSpan={3}>
+                  {interactive ? (
+                    <span
+                      className="a4-inline-edit block"
+                      contentEditable
+                      suppressContentEditableWarning
+                      onBlur={(e) => updateGroupMax(gIdx, e.currentTarget.textContent || '1.5')}
+                    >
+                      {formatScore(maxPts)}
+                    </span>
+                  ) : (
+                    formatScore(maxPts)
+                  )}
+                </td>
+              );
+            })}
             <td>{formatScore(indicatorMaxSum)}</td>
             <td />
           </tr>
@@ -579,24 +602,38 @@ export const A4Sheet: React.FC<A4SheetProps> = ({
                   {totals.hasAnyScore ? formatScore(totals.behaviorSum) : ''}
                 </td>
 
-                {row.indicators.map((val, iIdx) => (
-                  <td key={iIdx}>
-                    {interactive ? (
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        data-rc={`${rIdx}-${5 + iIdx}`}
-                        value={val}
-                        onChange={(e) => updateIndicatorScore(rIdx, iIdx, e.target.value)}
-                        onKeyDown={(e) => handleCellKeyDown(e, rIdx, 5 + iIdx)}
-                        className="a4-cell-input"
-                        aria-label={`مؤشر ${iIdx + 1} للتلميذ ${rIdx + 1}`}
-                      />
-                    ) : (
-                      <span className="tabular-nums">{val}</span>
-                    )}
-                  </td>
-                ))}
+                {[0, 1, 2, 3].map((gIdx) => {
+                  const base = gIdx * 3;
+                  const hasLegacySplit =
+                    (row.indicators[base + 1] ?? '').trim() !== '' ||
+                    (row.indicators[base + 2] ?? '').trim() !== '';
+                  const groupValue = hasLegacySplit
+                    ? formatScore(
+                        parseScore(row.indicators[base] ?? '') +
+                          parseScore(row.indicators[base + 1] ?? '') +
+                          parseScore(row.indicators[base + 2] ?? '')
+                      )
+                    : (row.indicators[base] ?? '');
+
+                  return (
+                    <td key={gIdx} colSpan={3}>
+                      {interactive ? (
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          data-rc={`${rIdx}-${5 + gIdx}`}
+                          value={groupValue}
+                          onChange={(e) => updateGroupScore(rIdx, gIdx, e.target.value)}
+                          onKeyDown={(e) => handleCellKeyDown(e, rIdx, 5 + gIdx)}
+                          className="a4-cell-input"
+                          aria-label={`مؤشرات المجموعة ${gIdx + 1} للتلميذ ${rIdx + 1}`}
+                        />
+                      ) : (
+                        <span className="tabular-nums">{groupValue}</span>
+                      )}
+                    </td>
+                  );
+                })}
 
                 <td className="sm tabular-nums">
                   {totals.hasAnyScore ? formatScore(totals.skillsSum) : ''}

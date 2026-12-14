@@ -102,15 +102,23 @@
   background: var(--sheet-head);
 }
 
-.a4-table thead tr:nth-child(2) th:nth-of-type(3) {
+.a4-table thead tr:nth-child(2) th.a4-v-beh {
+  background: var(--sheet-sub);
+}
+
+.a4-table thead tr:nth-child(2) th.a4-v-beh .a4-v-inner {
+  max-height: calc(var(--h2) + var(--h3) - 2mm);
+}
+
+.a4-table thead tr:nth-child(2) th:nth-of-type(6) {
   background: color-mix(in srgb, var(--sheet-title) 26%, #ffffff);
 }
 
-.a4-table thead tr:nth-child(2) th:nth-of-type(4) {
+.a4-table thead tr:nth-child(2) th:nth-of-type(7) {
   background: color-mix(in srgb, var(--sheet-title) 14%, #ffffff);
 }
 
-.a4-table thead tr:nth-child(2) th:nth-of-type(5) {
+.a4-table thead tr:nth-child(2) th:nth-of-type(8) {
   background: color-mix(in srgb, var(--sheet-title) 26%, #ffffff);
 }
 
@@ -118,12 +126,11 @@
   background: var(--sheet-sub);
 }
 
-.a4-table thead tr:nth-child(3) th:nth-child(n + 5):nth-child(-n + 8),
-.a4-table thead tr:nth-child(3) th:nth-child(n + 13) {
+.a4-table thead tr:nth-child(3) th:nth-child(odd) {
   background: color-mix(in srgb, var(--sheet-title) 11%, #ffffff);
 }
 
-.a4-table thead tr:nth-child(3) th:nth-child(n + 9):nth-child(-n + 12) {
+.a4-table thead tr:nth-child(3) th:nth-child(even) {
   background: color-mix(in srgb, var(--sheet-title) 5%, #ffffff);
 }
 
@@ -154,6 +161,10 @@
   font-size: 8.8px;
   line-height: 1.12;
   max-height: calc(var(--h3) - 2mm);
+}
+
+.a4-merged-indicators .a4-v-inner {
+  line-height: 1.35;
 }
 
 .a4-pt {
@@ -309,12 +320,12 @@
     background: color-mix(in srgb, var(--sheet-title) 12%, #ffffff) !important;
   }
 
-  body.eco-print .a4-table thead tr:nth-child(2) th:nth-of-type(3),
-  body.eco-print .a4-table thead tr:nth-child(2) th:nth-of-type(5) {
+  body.eco-print .a4-table thead tr:nth-child(2) th:nth-of-type(6),
+  body.eco-print .a4-table thead tr:nth-child(2) th:nth-of-type(8) {
     background: color-mix(in srgb, var(--sheet-title) 9%, #ffffff) !important;
   }
 
-  body.eco-print .a4-table thead tr:nth-child(2) th:nth-of-type(4) {
+  body.eco-print .a4-table thead tr:nth-child(2) th:nth-of-type(7) {
     background: color-mix(in srgb, var(--sheet-title) 4%, #ffffff) !important;
   }
 
